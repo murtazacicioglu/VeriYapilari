@@ -1,128 +1,71 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Globalization;
 
-namespace hafta5
+namespace VeriYapilari.Postfix;
+
+public static class PostfixEvaluator
 {
-    public class node
+    // Her simge en fazla bir kez işlenir: O(n) zaman, O(n) ek alan.
+    public static bool TryEvaluate(string expression, out int result, out string error)
     {
-        public int operand;
-        public char islem;
-        public int tip;
-        public int oncelik;
-        public node(int operand) {
-            this.tip= 0;
-            this. operand = operand;
-        }
-        public node(char islem)
+        result = 0;
+        error = "";
+        var stack = new Stack<int>();
+        foreach (string token in expression.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
-            this. islem = islem;
-            this. tip = 1;
-            switch (islem)
+            if (int.TryParse(token, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int operand))
             {
-                case'(':oncelik = 0; break;
-                case'+':
-                case '-':  oncelik = 1; break;
-                case '*':
-                case '/': oncelik = 2; break;
-                case ')': oncelik = 3; break;
+                stack.Push(operand);
+                continue;
             }
-        }
-    }
-    public class stack
-    {
-        public int bas;
-        public int boyut;
-        public node[] dizi;
 
-        public stack(int boyut)
-        {
-            dizi=new node[boyut];
-            this.boyut = boyut;
-            bas = -1;
-        }
-
-        public void push(node yeni)
-        {
-            if(bas != boyut - 1)
+            if (token is not ("+" or "-" or "*" or "/"))
             {
-                bas++;
-                dizi[bas] = yeni;
-            }            
-        }
-        public node pop()
-        {
-            if (bas != -1)
-            {
-                bas--;
-                return dizi[bas + 1];
+                error = $"Geçersiz simge veya 32 bit aralığı dışında sayı: {token}";
+                return false;
             }
-            return null;
-        }
-        public void show()
-        {
-            for (int i = 0; i < bas; i++)
-                Console.WriteLine(" " + dizi[i].operand);
-        }
 
-        public int hesapla(node[] ifade)
-        {
-            node x, x1, x2, sonuc;
-            stack temp = new stack(100);
-            for (int i = 0; i < ifade.Length; i++)
+            if (stack.Count < 2)
             {
-                x = ifade[i];
-                if (x.tip == 0)
-                    temp.push(x);
-                else
+                error = $"'{token}' için iki işlenen gerekli.";
+                return false;
+            }
+
+            // LIFO: önce sağ, sonra sol işlenen çıkar.
+            int right = stack.Pop();
+            int left = stack.Pop();
+            if (token == "/" && right == 0)
+            {
+                error = "Sıfıra bölme yapılamaz.";
+                return false;
+            }
+
+            try
+            {
+                stack.Push(checked(token switch
                 {
-                    x1=temp.pop();
-                    x2=temp.pop();
-                    sonuc = islem(x.islem, x1.operand, x2.operand);
-                    temp.push(sonuc);
-                }
+                    "+" => left + right,
+                    "-" => left - right,
+                    "*" => left * right,
+                    "/" => left / right,
+                    _ => throw new InvalidOperationException()
+                }));
             }
-            x=temp.pop();   
-            return x.operand;
-        } 
-        public node islem(char islem, int x1, int x2)
-        {
-            int sonuc = 0;
-            switch (islem)
+            catch (OverflowException)
             {
-                case '+': sonuc = x1+ x2; break;
-                case '-': sonuc = x1- x2; break;
-                case '/': sonuc = x1/ x2; break;
-                case '*': sonuc = x1* x2; break;
+                error = "Sonuç 32 bit tamsayı aralığının dışında.";
+                return false;
             }
-            return new node(sonuc);
         }
-    }
-    internal class Program
-    {
-        static void Main(string[] args)
+
+        if (stack.Count != 1)
         {
-            /*node n1 = new node(10);
-            node n2 = new node('+');
-            stack s1 = new stack(10);
-            s1.push(n1);
-            s1.push(n2);*/
-            // postfix 42/1-23*+2*  --> sonucu
-            node[] d1=new node[5];
-            d1[0]=new node(8);
-            d1[1]=new node(4);
-            d1[2] = new node(2);
-            d1[3]=new node('+');
-            d1[4]=new node('*');
-            stack s1 = new stack(100);
-            s1.push(d1[0]);
-            s1.push(d1[1]);
-            s1.push(d1[2]);
-            //s1.show();
-            Console.WriteLine("Sonuc: " + s1.hesapla(d1));
-            Console.ReadKey();
+            error = stack.Count == 0 ? "İfade boş." : "İfade sonunda birden fazla değer kaldı.";
+            return false;
         }
+
+        result = stack.Pop();
+        return true;
     }
 }

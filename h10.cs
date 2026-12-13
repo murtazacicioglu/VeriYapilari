@@ -1,135 +1,117 @@
-  internal class Program
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace VeriYapilari.MaxHeap;
+
+public readonly record struct Entry(int Id, int Priority);
+
+public sealed class BinaryMaxHeap
+{
+    private readonly List<Entry> items = new();
+    public int Count => items.Count;
+
+    public void Enqueue(Entry entry)
     {
-        public class eleman {
-            public int oncelik;
-            public int ad;
-            //attribute
-            public eleman(int oncelik, int ad)
-            {
-                this.oncelik = oncelik;
-                this.ad = ad;
-            }
-        }
-
-        public class maxHeap {
-            public eleman[] dizi;
-            public int boyut;
-            public int sayac;
-            public maxHeap(int boyut) { 
-                dizi= new eleman[boyut];
-                this.sayac = 0;
-            }
-
-            public int findMax()
-            {
-                return dizi[0].ad;
-            }
-
-            public int size()
-            {
-                return sayac;
-            }
-
-            public void insert(eleman yeni)
-            {
-                sayac++;
-                dizi[sayac-1]= yeni;
-                nodeUp(sayac - 1);
-            }
-
-            public void nodeUp(int no)
-            {
-                int parent = (no - 1) / 2;
-                while(parent>=0 && dizi[parent].oncelik < dizi[no].oncelik)
-                {
-                    int temp = dizi[parent].oncelik;
-                    dizi[parent].oncelik = dizi[no].oncelik;
-                    dizi[no].oncelik = temp;
-                    no = parent;
-                    parent = (no - 1) / 2;
-                }
-            }
-
-            public int isEmpty()
-            {
-                if (sayac == 0)
-                    return 1;
-                else 
-                    return 0;
-
-            }
-            public eleman delMax()
-            {
-                eleman temp = dizi[0];
-                dizi[0] = dizi[sayac - 1];
-                sayac--;
-                nodeDown(0) ;
-                return temp;
-            }
-            
-            public void nodeDown(int no)
-            {
-                int sol = 2 * no + 1;
-                int sag = 2 * no + 2;
-                while ((sol<sayac && dizi[no].oncelik < dizi[sol].oncelik) || 
-                    (sag < sayac && dizi[no].oncelik < dizi[sag].oncelik))
-                {
-                    if(dizi[no].oncelik < dizi[sol].oncelik)
-                    {
-                        int temp = dizi[no].oncelik;
-                        dizi[no].oncelik = dizi[sol].oncelik;
-                        dizi[sol].oncelik = temp;
-                        no = sol;
-                    }
-                    else
-                    {
-                        int temp = dizi[no].oncelik;
-                        dizi[no].oncelik = dizi[sag].oncelik;
-                        dizi[sag].oncelik = temp;
-                        no = sag;
-                    }
-                     sol = 2 * no + 1;
-                     sag = 2 * no + 2;
-                }
-
-            }
-            public void show()
-            {
-                for (int i = 0; i < sayac; i++)
-                    Console.Write(dizi[i].oncelik + " ");
-                Console.WriteLine("");
-            }
-
-            public int search(int key)
-            {
-                for (int i = 0; i < sayac; i++)
-                {
-                    if (dizi[i].ad==key)
-                        return i;
-                }
-                return -1;
-            }
-        }
-
-
-        static void Main(string[] args)
+        items.Add(entry);
+        int index = items.Count - 1;
+        while (index > 0)
         {
-            maxHeap h1 = new maxHeap(20);
-            h1.insert(new eleman(10,10));
-            h1.show();
-            h1.insert(new eleman(15,15));
-            h1.show();
-            h1.insert(new eleman(8,8));
-            h1.show();
-            h1.insert(new eleman(1,1));
-            h1.show();
-            h1.insert(new eleman(30,30));
-            h1.show();
-            h1.delMax();
-            h1.show();
-            h1.delMax();
-            h1.show();
-            Console.ReadKey();
+            int parent = (index - 1) / 2;
+            if (items[parent].Priority >= items[index].Priority) break;
+            Swap(parent, index);
+            index = parent;
         }
+    }
+
+    public bool TryPeek(out Entry entry)
+    {
+        if (items.Count == 0)
+        {
+            entry = default;
+            return false;
+        }
+        entry = items[0];
+        return true;
+    }
+
+    public bool TryDequeue(out Entry entry)
+    {
+        if (!TryPeek(out entry)) return false;
+        int last = items.Count - 1;
+        if (last > 0) items[0] = items[last];
+        items.RemoveAt(last);
+        int index = 0;
+        // İç düğümler: index < Count / 2. Böylece sol çocuk kesinlikle vardır.
+        while (index < items.Count / 2)
+        {
+            int left = 2 * index + 1;
+            int right = left + 1;
+            int larger = right < items.Count && items[right].Priority > items[left].Priority ? right : left;
+            if (items[index].Priority >= items[larger].Priority) break;
+            Swap(index, larger);
+            index = larger;
+        }
+        return true;
+    }
+
+    private void Swap(int a, int b)
+    {
+        // Sadece önceliği değil, kimlik ve önceliği taşıyan kaydı değiştir.
+        (items[a], items[b]) = (items[b], items[a]);
+    }
+}
+
+internal static class Program
+{
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private static void RunTests()
+    {
+        var heap = new BinaryMaxHeap();
+        Check(!heap.TryPeek(out _) && !heap.TryDequeue(out _) && heap.Count == 0, "Boş heap");
+
+        var a = new Entry(11, 10);
+        var b = new Entry(22, 90);
+        heap.Enqueue(a);
+        heap.Enqueue(b);
+        Check(heap.TryPeek(out var peek) && peek == b && heap.Count == 2, "Kimlik-öncelik eşleşmesi");
+        Check(heap.TryDequeue(out var first) && first == b &&
+              heap.TryDequeue(out var last) && last == a && heap.Count == 0, "Tek düğüme düşme ve boşalma");
+
+        foreach (var item in new[] { new Entry(1, 100), new Entry(2, 70), new Entry(3, 90), new Entry(4, 10) })
+            heap.Enqueue(item);
+        Check(heap.TryDequeue(out first) && first == new Entry(1, 100) &&
+              heap.TryPeek(out peek) && peek == new Entry(3, 90), "Sağ çocuk daha büyükken doğru seçim");
+        while (heap.TryDequeue(out _)) { }
+
+        var random = new Random(2026);
+        var reference = Enumerable.Range(1, 500).Select(id => new Entry(id, random.Next(-20, 21))).ToArray();
+        foreach (var item in reference) heap.Enqueue(item);
+        var unseen = reference.ToDictionary(item => item.Id, item => item.Priority);
+        foreach (int expected in reference.Select(item => item.Priority).OrderByDescending(priority => priority))
+            Check(heap.TryDequeue(out var item) && item.Priority == expected &&
+                  unseen.Remove(item.Id, out int original) && item.Priority == original,
+                  "Sıra, tekrar eden öncelikler veya kayıt bütünlüğü");
+        Check(heap.Count == 0 && unseen.Count == 0 && !heap.TryDequeue(out _), "Tüm kayıtlar tam bir kez çıktı");
+        Console.WriteLine("OK: max-heap sınır durumları ve 500 kayıtla karşılaştırma");
+    }
+
+    private static void Main(string[] args)
+    {
+        if (args.Length == 1 && args[0] == "--test")
+        {
+            RunTests();
+            return;
+        }
+
+        var heap = new BinaryMaxHeap();
+        foreach (var entry in new[] { new Entry(101, 10), new Entry(202, 90), new Entry(303, 70) })
+            heap.Enqueue(entry);
+        while (heap.TryDequeue(out var entry))
+            Console.WriteLine($"Kimlik: {entry.Id}, öncelik: {entry.Priority}");
     }
 }

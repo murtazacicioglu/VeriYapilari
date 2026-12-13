@@ -1,8 +1,8 @@
 # Veri Yapıları
 
-Bağlı listeler, yığınlar, kuyruklar ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. 
+Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. Dersteki eski bağlantıları korumak için dosya yolları değiştirilmemiştir.
 
-## örnekler
+## Buradan başlayın: çalışır C örnekleri
 
 Bir C17 derleyicisi (ör. GCC) yeterlidir. Her kaynak dosyayı **ayrı** derleyin: her birinin kendi `main` fonksiyonu vardır.
 
@@ -27,11 +27,28 @@ Aynı testi liste ve yığın için sırasıyla `./liste --test` ve `./yigin --t
 - **Yığın:** Ekleme, çıkarma ve en üstteki elemana bakma O(1). Doluyken ekleme ve boşken çıkarma başarısızlık bildirir.
 - **Kuyruk:** Sona ekleme, baştan çıkarma, boşluk kontrolü ve boyut sorgusu O(1). Son düğüm çıkınca hem baş hem son işaretçisi temizlenir.
 
+## Çalışır C# laboratuvarları
+
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) gerekir. Harici NuGet paketi yoktur. Her örneğin ayrı proje dosyası vardır.
+
+| Konu | Kaynak | Çalıştırma ve beklenen çıktı |
+|---|---|---|
+| Postfix ifade hesaplama | [h5.cs](h5.cs), [postfixUyg.cs](postfixUyg.cs) | `dotnet run --project Postfix.csproj -- "8 4 -"` → `8 4 - = 4` |
+| Max-heap ile öncelik kuyruğu | [h10.cs](h10.cs) | `dotnet run --project MaxHeap.csproj` → kimlik/öncelik: 202/90, 303/70, 101/10 |
+
+```sh
+dotnet run --project Postfix.csproj -- --test
+dotnet run --project MaxHeap.csproj -- --test
+```
+
+Postfix girdi simgeleri boşlukla ayrılır; negatif ve çok basamaklı tamsayılar desteklenir. Bölme tamsayı bölmesidir (sıfıra doğru yuvarlanır). Çıkarma ve bölmede önce sağ, sonra sol işleneni yığından alın. Bozuk ifade, sıfıra bölme ve taşma hata olarak bildirilir.
+
+Heap'te en büyük önceliği okuma O(1), çıkarma O(log n), ekleme amortize O(log n) (dizi kapasitesi büyürse tek bir ekleme O(n) olabilir). Bir düğüm yer değiştirirken kimlik ve öncelik birlikte taşınır. Eşit önceliklerde geliş sırası korunmaz.
+
 ## Diğer ders materyalleri
 
 - [h1.c](h1.c): Bağlı listeye giriş.
 - [h4.cs](h4.cs): Çift yönlü ve dairesel liste, polinom toplama.
-- [h5.cs](h5.cs) ve [postfixUyg.cs](postfixUyg.cs): Yığın ve postfix örnekleri. İşlenen sırasını tartışmak için `8 4 -` ifadesini iki yaklaşımla karşılaştırın; doğru sonuç 4’tür.
-- [h10.cs](h10.cs): Max-heap ders taslağı. Elemanın önceliğiyle kimliğini birlikte tutmanın ve iki çocuktan büyüğünü seçmenin neden gerekli olduğunu inceleyin.
 - [22-23 Projeler](22-23%20Projeler): Önceki dönem proje arşivi.
 
+Bu bölümdeki arşiv örnekleri, yukarıdaki doğrulanmış C ve C# laboratuvarlarından ayrıdır.
