@@ -2,7 +2,7 @@
 
 Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. Dersteki eski bağlantıları korumak için dosya yolları değiştirilmemiştir.
 
-## Buradan başlayın: çalışır C örnekleri
+## örnekler
 
 Bir C17 derleyicisi (ör. GCC) yeterlidir. Her kaynak dosyayı **ayrı** derleyin: her birinin kendi `main` fonksiyonu vardır.
 
