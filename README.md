@@ -35,4 +35,3 @@ Aynı testi liste ve yığın için sırasıyla `./liste --test` ve `./yigin --t
 - [h10.cs](h10.cs): Max-heap ders taslağı. Elemanın önceliğiyle kimliğini birlikte tutmanın ve iki çocuktan büyüğünü seçmenin neden gerekli olduğunu inceleyin.
 - [22-23 Projeler](22-23%20Projeler): Önceki dönem proje arşivi.
 
-C# kaynakları bu ilk doğrulama kapsamına dahil değildir; yukarıdaki C dosyaları çalışır referans örnekleridir.
