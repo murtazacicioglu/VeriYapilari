@@ -1,6 +1,6 @@
 # Veri Yapıları
 
-Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. Dersteki eski bağlantıları korumak için dosya yolları değiştirilmemiştir.
+Bağlı listeler, yığınlar, kuyruklar ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. 
 
 ## örnekler
 
