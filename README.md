@@ -1,8 +1,7 @@
 # Veri Yapıları
 
-Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. Dersteki eski bağlantıları korumak için dosya yolları değiştirilmemiştir.
-
-## Buradan başlayın: çalışır C örnekleri
+Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. 
+## C örnekleri
 
 Bir C17 derleyicisi (ör. GCC) yeterlidir. Her kaynak dosyayı **ayrı** derleyin: her birinin kendi `main` fonksiyonu vardır.
 
@@ -27,7 +26,7 @@ Aynı testi liste ve yığın için sırasıyla `./liste --test` ve `./yigin --t
 - **Yığın:** Ekleme, çıkarma ve en üstteki elemana bakma O(1). Doluyken ekleme ve boşken çıkarma başarısızlık bildirir.
 - **Kuyruk:** Sona ekleme, baştan çıkarma, boşluk kontrolü ve boyut sorgusu O(1). Son düğüm çıkınca hem baş hem son işaretçisi temizlenir.
 
-## Çalışır C# laboratuvarları
+## C# örnekleri
 
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) gerekir. Harici NuGet paketi yoktur. Her örneğin ayrı proje dosyası vardır.
 
