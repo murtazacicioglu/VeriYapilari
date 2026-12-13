@@ -1,185 +1,133 @@
-#include<stdio.h>
-#include<stdlib.h>
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-//Tek yonlu bagli liste
-//ADT -->  
-//dugum tasarýmý
-struct node{
-	int data;
-	struct node* ileri;
-};
-typedef struct node Node;
-typedef Node* Nodeptr;
+/* Tek yÃ¶nlÃ¼ baÄŸlÄ± liste. DÃ¼ÄŸÃ¼mlerin belleÄŸini liste yÃ¶netir. */
+typedef struct Node {
+    int veri;
+    struct Node *ileri;
+} Node;
 
-//Düðüm oluþutrma
-Nodeptr newNode(int veri){
-	Nodeptr node = (Nodeptr)malloc(sizeof(Node));
-	node->data=veri;
-	node->ileri=NULL;
-	return node;
+typedef struct {
+    Node *bas;
+    Node *son;
+} Liste;
+
+static Node *yeni_dugum(int veri)
+{
+    Node *dugum = malloc(sizeof *dugum);
+    if (dugum == NULL) {
+        fputs("Bellek ayrÄ±lamadÄ±.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    *dugum = (Node){.veri = veri, .ileri = NULL};
+    return dugum;
 }
 
-//liste tasarýmý
-struct liste{
-	Nodeptr bas;
-	Nodeptr son;
-};
-typedef struct liste Liste;
-typedef Liste* Listeptr;
-
-//tek yönlü boþ baglý liste oluþturma
-Listeptr newList(){
-	Listeptr liste=(Listeptr)malloc(sizeof(Liste));
-	liste->bas=NULL;
-	liste->son=NULL;
-	return liste;
+/* BaÅŸa ve sona ekleme O(1). */
+static void basa_ekle(Liste *liste, int veri)
+{
+    Node *dugum = yeni_dugum(veri);
+    dugum->ileri = liste->bas;
+    liste->bas = dugum;
+    if (liste->son == NULL) liste->son = dugum;
 }
 
-//listenin baþýna eleman ekleme O(1)
-void addHead(Listeptr liste, Nodeptr dugum){
-	if(liste->son==NULL)
-		liste->son=dugum;
-	dugum->ileri=liste->bas;
-	liste->bas=dugum;
+static void sona_ekle(Liste *liste, int veri)
+{
+    Node *dugum = yeni_dugum(veri);
+    if (liste->son != NULL) liste->son->ileri = dugum;
+    else liste->bas = dugum;
+    liste->son = dugum;
 }
 
-//listenin sonuna ekleme
-void addTailer(Listeptr liste, Nodeptr node){
-	if(liste->bas==NULL)
-		liste->bas=node;
-	else
-		liste->son->ileri=node;
-	liste->son=node;
+/* Verilen indisteki dÃ¼ÄŸÃ¼mÃ¼ bulma O(n); indis 0'dan baÅŸlar. */
+static Node *indisteki(const Liste *liste, size_t indis)
+{
+    Node *dugum = liste->bas;
+    for (size_t i = 0; i < indis && dugum != NULL; ++i)
+        dugum = dugum->ileri;
+    return dugum;
 }
 
-//listede istenilden bir düðümden sonra eleman ekleme O(1)
-void addMiddle(Nodeptr prevNode, Nodeptr newNode){
-	newNode->ileri=prevNode->ileri;
-	prevNode->ileri=newNode;
+static const Node *ara(const Liste *liste, int veri)
+{
+    for (const Node *d = liste->bas; d != NULL; d = d->ileri)
+        if (d->veri == veri) return d;
+    return NULL;
 }
 
-//listenin eleman sayýsýný bulma
-int listSize(Listeptr liste){
-	Nodeptr temp=liste->bas;
-	int sayac=0;
-	while(temp){
-		sayac++;
-		temp=temp->ileri;
-	}
-	return sayac;
+/* DÃ¼ÄŸÃ¼m biliniyorsa ekleme O(1). */
+static bool sonraya_ekle(Liste *liste, Node *onceki, int veri)
+{
+    if (onceki == NULL) return false;
+    Node *dugum = yeni_dugum(veri);
+    dugum->ileri = onceki->ileri;
+    onceki->ileri = dugum;
+    if (liste->son == onceki) liste->son = dugum;
+    return true;
 }
 
-//listenin ortasýna eleman ekleme
-void addMiddle2(Listeptr liste, Nodeptr node){
-	Nodeptr temp=liste->bas;
-	int boyut=listSize(liste);
-	int middle=boyut/2-1;
-	for(int i=0;i<middle;i++){
-		temp=temp->ileri;
-	}
-	node->ileri=temp->ileri;
-	temp->ileri=node;	
-	//printf("ortasi %d \n", temp->data);
+/* BaÅŸtan silme O(1); diÄŸer indisler iÃ§in dÃ¼ÄŸÃ¼m aramasÄ± O(n). */
+static bool sil(Liste *liste, size_t indis)
+{
+    Node *onceki = indis == 0 ? NULL : indisteki(liste, indis - 1);
+    Node *hedef = indis == 0 ? liste->bas : (onceki ? onceki->ileri : NULL);
+    if (hedef == NULL) return false;
+    if (onceki != NULL) onceki->ileri = hedef->ileri;
+    else liste->bas = hedef->ileri;
+    if (liste->son == hedef) liste->son = onceki;
+    free(hedef);
+    return true;
 }
 
-//listede eleman arama
-Nodeptr listSearch(Listeptr liste, int value){
-	Nodeptr temp=liste->bas;
-	while(temp){
-		if(temp->data==value)
-			return temp;
-		temp=temp->ileri;
-	}
-	return NULL;
+static void temizle(Liste *liste)
+{
+    while (sil(liste, 0)) {}
 }
 
-//listeden istenilen sýradaki elemaný getiren fonk
-Nodeptr listSearch2(Listeptr liste, int value){
-	Nodeptr temp=liste->bas;
-	for(int i=0; i<value; i++)
-		temp=temp->ileri;
-	//printf("x. eleman %d \n", temp->data);
-	return temp;
+static void self_test(void)
+{
+    Liste liste = {0};
+    bool durum = sil(&liste, 0);
+    assert(!durum && indisteki(&liste, 1) == NULL);
+
+    basa_ekle(&liste, 10);
+    assert(liste.bas == liste.son);
+    durum = sil(&liste, 0);
+    assert(durum && liste.bas == NULL && liste.son == NULL);
+
+    sona_ekle(&liste, 20);
+    durum = sonraya_ekle(&liste, liste.son, 30);
+    assert(durum && liste.bas->ileri == liste.son && liste.son->veri == 30);
+    durum = sil(&liste, 1);
+    assert(durum && liste.son == liste.bas && liste.son->ileri == NULL);
+    durum = sil(&liste, 9);
+    assert(!durum && ara(&liste, 20) == liste.bas && ara(&liste, 30) == NULL);
+
+    temizle(&liste);
+    assert(liste.bas == NULL && liste.son == NULL);
 }
 
-//listenin baþýndan eleman silme
-void removeHead(Listeptr liste){
-	if(liste->bas != NULL)
-		liste->bas=liste->bas->ileri;
-	if(liste->bas == NULL)
-		liste->son==NULL;
-}
-
-//listenin son elemaný silme
-void removeTailer(Listeptr liste){
-	Nodeptr temp, once;
-	temp=liste->bas;
-	once=NULL;
-	while(temp->ileri!=NULL){
-		once=temp;
-		temp=temp->ileri;
-	}
-	//printf("neredeyim %d ", temp->data);
-	if(once==NULL)
-		liste->bas=NULL;
-	else
-		once->ileri=NULL;
-	liste->son=once;
-}
-
-//listenin tam ortasýndaki elemaný silme
-void removeMiddle(Listeptr liste){
-	Nodeptr temp, once;
-	temp=liste->bas;
-	once=NULL;
-	int middle=listSize(liste)/2;
-	for(int i=0;i<middle;i++){
-		once=temp;
-		temp=temp->ileri;
-	}
-	//printf("neredeyim %d ", temp->data);
-	once->ileri=temp->ileri;
-}	
-	
-//listeyi yazdýr
-void show(Listeptr liste){
-	Nodeptr temp = liste->bas;
-	while(temp){
-		printf("%d --> ", temp->data);
-		temp=temp->ileri;
-	}
-}
-int main(){
-	Nodeptr n1, n2, n3, n4, n5;
-	n1=newNode(10);
-	n2=newNode(20);
-	n3=newNode(30);
-	n4=newNode(40);
-	n5=newNode(50);
-	Listeptr liste1, liste2;
-	liste1=newList();
-	liste2=newList();
-	addHead(liste1, n1);
-	addHead(liste1, n2);
-	addHead(liste1, n3);
-	addTailer(liste1, n4);
-	//addTailer(liste1, n5);
-	//addMiddle(n1, n5); O(1)
-	addMiddle2(liste1, n5);
-	/*
-	int sayi=listSize(liste1);
-	printf("liste eleman sayisi: %d ", sayi);
-	*/
-	/*
-	if(listSearch(liste1, 300))
-		printf("Aranan dugum bulundu\n");
-	else 
-		printf("Aranan dugum bulunamadi\n");
-	*/
-	//listSearch2(liste1, 3);
-	//removeHead(liste1);
-	//removeTailer(liste1);
-	removeMiddle(liste1);
-	show(liste1);
-	return 0;
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--test") == 0) {
+        self_test();
+        puts("OK: baÄŸlÄ± liste");
+        return 0;
+    }
+    Liste liste = {0};
+    basa_ekle(&liste, 10);
+    basa_ekle(&liste, 20);
+    basa_ekle(&liste, 30);
+    sona_ekle(&liste, 40);
+    sonraya_ekle(&liste, indisteki(&liste, 1), 50);
+    sil(&liste, 2);
+    for (const Node *d = liste.bas; d != NULL; d = d->ileri)
+        printf("%d -> ", d->veri);
+    puts("NULL");
+    temizle(&liste);
+    return 0;
 }

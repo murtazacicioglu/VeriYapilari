@@ -1,159 +1,79 @@
-#include<stdio.h>
-#include<stdlib.h>
-/*
-//Tek yonlu bagli liste
-struct node{
-	int data;
-	struct node* ileri;
-};	
-typedef struct node Node;
-typedef Node* Nodeptr;
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
 
-//D�g�m olusutrma
-Nodeptr newNode(int veri){
-	Nodeptr node = (Nodeptr)malloc(sizeof(Node));
-	node->data=veri;
-	node->ileri=NULL;
-	return node;
+/* Sabit kapasiteli dizi yığını: push, pop, peek ve size O(1). */
+enum { KAPASITE = 4 };
+
+typedef struct {
+    int dizi[KAPASITE];
+    size_t boyut;
+} Yigin;
+
+static bool push(Yigin *yigin, int veri)
+{
+    if (yigin->boyut == KAPASITE) return false;
+    yigin->dizi[yigin->boyut++] = veri;
+    return true;
 }
 
-//stack bagli liste tasarimi
-struct stack{
-	Nodeptr bas;
-};
-typedef struct stack Stack;
-typedef Stack* Stackptr;
-
-//stack olusturma
-Stackptr newStack(){
-	Stackptr stack=(Stackptr)malloc(sizeof(Stack));
-	stack->bas=NULL;
-	return stack;
+static bool pop(Yigin *yigin, int *veri)
+{
+    if (yigin->boyut == 0) return false;
+    *veri = yigin->dizi[--yigin->boyut];
+    return true;
 }
 
-//stack basina eleman ekleme O(1)
-void push(Stackptr stack, Nodeptr dugum){
-	dugum->ileri=stack->bas;
-	stack->bas=dugum;
+static bool peek(const Yigin *yigin, int *veri)
+{
+    if (yigin->boyut == 0) return false;
+    *veri = yigin->dizi[yigin->boyut - 1];
+    return true;
 }
 
-//stack basindan eleman silme O(1)
-Nodeptr pop(Stackptr stack){
-	Nodeptr temp=stack->bas;
-	stack->bas=stack->bas->ileri;
-	return temp;
+static size_t size(const Yigin *yigin)
+{
+    return yigin->boyut;
 }
 
-//stack eleman sayisina bulma
-int stackSize(Stackptr stack){
-	Nodeptr temp=stack->bas;
-	int sayac=0;
-	while(temp){
-		sayac++;
-		temp=temp->ileri;
-	}
-	return sayac;
-}
-	
-//stack yazdir
-void show(Stackptr stack){
-	Nodeptr temp = stack->bas;
-	while(temp){
-		printf("%d --> ", temp->data);
-		temp=temp->ileri;
-	}
-}
-
-Nodeptr peek(Stackptr stack){
-	return stack->bas;
-} 
-*/
-
-//Tek yonlu dizi liste
-struct node{
-	int data;
-};	
-typedef struct node Node;
-typedef Node* Nodeptr;
-
-//D�g�m olusutrma
-Nodeptr newNode(int veri){
-	Nodeptr node = (Nodeptr)malloc(sizeof(Node));
-	node->data=veri;
-	return node;
+static void self_test(void)
+{
+    Yigin yigin = {0};
+    int veri = -1;
+    bool durum = pop(&yigin, &veri);
+    assert(!durum && veri == -1);
+    durum = peek(&yigin, &veri);
+    assert(!durum && veri == -1);
+    for (int i = 1; i <= KAPASITE; ++i) {
+        durum = push(&yigin, i);
+        assert(durum);
+    }
+    durum = push(&yigin, 99);
+    assert(!durum && size(&yigin) == KAPASITE);
+    durum = peek(&yigin, &veri);
+    assert(durum && veri == KAPASITE && size(&yigin) == KAPASITE);
+    for (int i = KAPASITE; i >= 1; --i) {
+        durum = pop(&yigin, &veri);
+        assert(durum && veri == i);
+    }
+    assert(size(&yigin) == 0);
 }
 
-//stack dizi tasarimi
-struct stack{
-	int bas;
-	int boyut;
-	Nodeptr* dizi;
-};
-typedef struct stack Stack;
-typedef Stack* Stackptr;
-
-//stack olusturma
-Stackptr newStack(int boyut){
-	Stackptr stack=(Stackptr)malloc(sizeof(Stack));
-	stack->bas=-1;
-	stack->boyut=boyut;
-	stack->dizi=(Nodeptr)malloc(boyut*sizeof(Node));
-	return stack;
-}
-
-//stack basina eleman ekleme O(1)
-void push(Stackptr stack, Nodeptr dugum){
-	if(stack->bas<stack->boyut-1){
-		stack->bas++;
-		stack->dizi[stack->bas]=dugum;
-	}	
-}
-
-//stack basindan eleman silme O(1)
-Nodeptr pop(Stackptr stack){
-	if(stack->bas!=-1){
-		stack->bas--;
-		return stack->dizi[stack->bas+1];
-	}	
-}
-
-//stack eleman sayisina bulma
-int stackSize(Stackptr stack){
-	
-}
-
-//duplicate, swap, birden fazla stack �zerinde aritmetiksel islemler yapabiliriz
-	
-//stack yazdir
-void show(Stackptr stack){
-	for(int i=0; i<=stack->bas; i++)
-		printf("%d --> ", stack->dizi[i]->data);
-}
-
-Nodeptr peek(Stackptr stack){
-	return stack->bas;
-} 
-
-int main(){
-	Nodeptr n1, n2, n3, n4, n5;
-	n1=newNode(10);
-	n2=newNode(20);
-	n3=newNode(30);
-	n4=newNode(40);
-	n5=newNode(50);
-	Stackptr stack1;
-	stack1=newStack();
-	push(stack1, n1);
-	push(stack1, n2);
-	push(stack1, n3);
-	show(stack1);
-	pop(stack1);
-	printf("\n ");
-	show(stack1);
-	printf("\n ");	
-	printf("liste basindaki eleman: %d ", peek(stack1)->data);
-	int sayi=stackSize(stack1);
-	printf("\nliste eleman sayisi: %d ", sayi);
-	//show(liste1);
-	return 0;
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--test") == 0) {
+        self_test();
+        puts("OK: yığın");
+        return 0;
+    }
+    Yigin yigin = {0};
+    int veri;
+    push(&yigin, 10);
+    push(&yigin, 20);
+    push(&yigin, 30);
+    if (pop(&yigin, &veri)) printf("Çıkan: %d\n", veri);
+    if (peek(&yigin, &veri)) printf("Üst: %d\n", veri);
+    printf("Boyut: %zu\n", size(&yigin));
+    return 0;
 }

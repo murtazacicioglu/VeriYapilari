@@ -1,9 +1,38 @@
 # Veri Yapıları
- Veri Yapıları
- Notlar sürekli güncellenecektir... 
- 
-Veri yapıları ve veri modellerini anlamak
-Algoritmaları incelemek, mevcut çözümleri anlamak
-Bilgisayar yazılım dünyasına ait bazı kavramlar, terimler ve sözcükleri anlamak
-Bağlantılı liste, ağaç, graf gibi çeşitli veri modellerini anlamak
-Programların bellek gereksinimleri ve çalışma hızlarını analiz edebilmek
+
+Bağlı listeleri, yığınları, kuyrukları ve diğer veri yapılarını kod üzerinden incelemek için ders örnekleri. Dersteki eski bağlantıları korumak için dosya yolları değiştirilmemiştir.
+
+## Buradan başlayın: çalışır C örnekleri
+
+Bir C17 derleyicisi (ör. GCC) yeterlidir. Her kaynak dosyayı **ayrı** derleyin: her birinin kendi `main` fonksiyonu vardır.
+
+| Konu | Dosya | Derleme (GCC) | Beklenen çıktı |
+|---|---|---|---|
+| Tek yönlü bağlı liste | [h3.c](h3.c) | `gcc -std=c17 -Wall -Wextra -Wpedantic h3.c -o liste` | `30 -> 20 -> 10 -> 40 -> NULL` |
+| Dizide yığın (LIFO) | [h5.c](h5.c) | `gcc -std=c17 -Wall -Wextra -Wpedantic h5.c -o yigin` | Çıkan: 30; Üst: 20; Boyut: 2 |
+| Bağlı kuyruk (FIFO) | [hafta6.c](hafta6.c) | `gcc -std=c17 -Wall -Wextra -Wpedantic hafta6.c -o kuyruk` | Sırayla çıkan: 10, 20, 30; kalan: 40 |
+
+Linux/macOS terminalinde örneğin `./kuyruk`, Windows PowerShell’de GCC (MinGW) ile `./kuyruk.exe` çalıştırın. Üç örnek de `--test` ile kendi sınır durumlarını doğrular:
+
+```sh
+gcc -std=c17 -Wall -Wextra -Wpedantic -Werror hafta6.c -o kuyruk
+./kuyruk --test
+```
+
+Aynı testi liste ve yığın için sırasıyla `./liste --test` ve `./yigin --test` komutlarıyla çalıştırın. Liste; boş/tek elemanlı liste, geçersiz indis ve kuyruk ucu güncellemesini sınar. Yığın; boş yığını, kapasite aşımını ve LIFO sırasını; kuyruk ise FIFO sırasını ve boşaldıktan sonra yeniden kullanımını sınar.
+
+## Karmaşıklık ve sınıf tartışması
+
+- **Bağlı liste:** Başa ve sona ekleme O(1); arama ve indise erişim O(n). Düğüm zaten biliniyorsa sonrasına ekleme O(1).
+- **Yığın:** Ekleme, çıkarma ve en üstteki elemana bakma O(1). Doluyken ekleme ve boşken çıkarma başarısızlık bildirir.
+- **Kuyruk:** Sona ekleme, baştan çıkarma, boşluk kontrolü ve boyut sorgusu O(1). Son düğüm çıkınca hem baş hem son işaretçisi temizlenir.
+
+## Diğer ders materyalleri
+
+- [h1.c](h1.c): Bağlı listeye giriş.
+- [h4.cs](h4.cs): Çift yönlü ve dairesel liste, polinom toplama.
+- [h5.cs](h5.cs) ve [postfixUyg.cs](postfixUyg.cs): Yığın ve postfix örnekleri. İşlenen sırasını tartışmak için `8 4 -` ifadesini iki yaklaşımla karşılaştırın; doğru sonuç 4’tür.
+- [h10.cs](h10.cs): Max-heap ders taslağı. Elemanın önceliğiyle kimliğini birlikte tutmanın ve iki çocuktan büyüğünü seçmenin neden gerekli olduğunu inceleyin.
+- [22-23 Projeler](22-23%20Projeler): Önceki dönem proje arşivi.
+
+C# kaynakları bu ilk doğrulama kapsamına dahil değildir; yukarıdaki C dosyaları çalışır referans örnekleridir.

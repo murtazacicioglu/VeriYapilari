@@ -1,98 +1,102 @@
-#include<stdio.h>
-#include<stdlib.h>
+#include <assert.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-//kuyruktaki dugumlerin tasarimi
-struct node{
-	int data;
-	struct node* ileri;
-};
-typedef struct node Node;
-typedef Node* Nodeptr;
+/* FIFO kuyruk: baştan çıkar, sona ekle. Her ikisi O(1). */
+typedef struct Node {
+    int veri;
+    struct Node *ileri;
+} Node;
 
-//Bir D�g�m olusturma
-Nodeptr newNode(int veri){
-	Nodeptr node = (Nodeptr)malloc(sizeof(Node));
-	node->data=veri;
-	node->ileri=NULL;
-	return node;
+typedef struct {
+    Node *bas;
+    Node *son;
+    size_t boyut;
+} Kuyruk;
+
+static bool isEmpty(const Kuyruk *kuyruk)
+{
+    return kuyruk->bas == NULL;
 }
 
-//kuyruk tasarimi
-struct kuyruk{
-	Nodeptr bas;
-	Nodeptr son;
-};
-typedef struct kuyruk Kuyruk;
-typedef Kuyruk* Kuyrukptr;
-
-//Bir kuyruk olusturma
-Kuyrukptr newQueue(){
-	Kuyrukptr k=(Kuyrukptr)malloc(sizeof(Kuyruk));
-	k->bas=NULL;
-	k->son=NULL;
-	return k;
+static size_t size(const Kuyruk *kuyruk)
+{
+    return kuyruk->boyut;
 }
 
-//kuyruk eleman ekleme
-void enqueue(Kuyrukptr k, Nodeptr node){
-	if(k->bas==NULL)
-		k->bas=node;
-	else
-		k->son->ileri=node;
-	k->son=node;
+static void enqueue(Kuyruk *kuyruk, int veri)
+{
+    Node *dugum = malloc(sizeof *dugum);
+    if (dugum == NULL) {
+        fputs("Bellek ayrılamadı.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    *dugum = (Node){.veri = veri, .ileri = NULL};
+    if (kuyruk->son != NULL) kuyruk->son->ileri = dugum;
+    else kuyruk->bas = dugum;
+    kuyruk->son = dugum;
+    ++kuyruk->boyut;
 }
 
-int isEmpty(Kuyrukptr k){
-	return size(k);
+static bool dequeue(Kuyruk *kuyruk, int *veri)
+{
+    if (isEmpty(kuyruk)) return false;
+    Node *dugum = kuyruk->bas;
+    *veri = dugum->veri;
+    kuyruk->bas = dugum->ileri;
+    if (kuyruk->bas == NULL) kuyruk->son = NULL;
+    --kuyruk->boyut;
+    free(dugum);
+    return true;
 }
 
-//kuyruktan eleman silme
-Nodeptr dequeue(Kuyrukptr k){
-	Nodeptr temp=k->bas;
-	if(isEmpty(k)){
-		k->bas=k->bas->ileri;
-		if(k->bas==NULL)
-			k->son=NULL;
-	}
-	return temp;
+static void temizle(Kuyruk *kuyruk)
+{
+    int veri;
+    while (dequeue(kuyruk, &veri)) {}
 }
 
-//kuyruk eleman sayisini bulma
-int size(Kuyrukptr k){
-	Nodeptr temp=k->bas;
-	int sayac=0;
-	while(temp){
-		sayac++;
-		temp=temp->ileri;
-	}
-	return sayac;
+static void self_test(void)
+{
+    Kuyruk kuyruk = {0};
+    int veri = -1;
+    bool durum = dequeue(&kuyruk, &veri);
+    assert(!durum && veri == -1 && isEmpty(&kuyruk));
+
+    enqueue(&kuyruk, 10);
+    enqueue(&kuyruk, 20);
+    assert(size(&kuyruk) == 2);
+    durum = dequeue(&kuyruk, &veri);
+    assert(durum && veri == 10 && kuyruk.bas == kuyruk.son);
+    durum = dequeue(&kuyruk, &veri);
+    assert(durum && veri == 20 && kuyruk.bas == NULL && kuyruk.son == NULL);
+    assert(size(&kuyruk) == 0);
+
+    enqueue(&kuyruk, 30);
+    assert(kuyruk.bas == kuyruk.son && size(&kuyruk) == 1);
+    temizle(&kuyruk);
+    assert(isEmpty(&kuyruk) && kuyruk.son == NULL && size(&kuyruk) == 0);
 }
 
-//kuyruk yazdir
-void show(Kuyrukptr k){
-	Nodeptr temp = k->bas;
-	while(temp){
-		printf("%d --> ", temp->data);
-		temp=temp->ileri;
-	}
-}
-
-int main(){
-	Nodeptr n1, n2, n3, n4, n5;
-	n1=newNode(10);
-	n2=newNode(20);
-	n3=newNode(30);
-	n4=newNode(40);
-	n5=newNode(50);
-	Kuyrukptr kuyruk1;
-	kuyruk1=newQueue();
-	enqueue(kuyruk1, n1);
-	enqueue(kuyruk1, n2);
-	enqueue(kuyruk1, n3);
-	dequeue(kuyruk1);
-	enqueue(kuyruk1, n4);
-	dequeue(kuyruk1);
-	dequeue(kuyruk1);
-	show(kuyruk1);
-	return 0;
+int main(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "--test") == 0) {
+        self_test();
+        puts("OK: kuyruk");
+        return 0;
+    }
+    Kuyruk kuyruk = {0};
+    int veri;
+    enqueue(&kuyruk, 10);
+    enqueue(&kuyruk, 20);
+    enqueue(&kuyruk, 30);
+    if (dequeue(&kuyruk, &veri)) printf("Çıkan: %d\n", veri);
+    enqueue(&kuyruk, 40);
+    if (dequeue(&kuyruk, &veri)) printf("Çıkan: %d\n", veri);
+    if (dequeue(&kuyruk, &veri)) printf("Çıkan: %d\n", veri);
+    if (!isEmpty(&kuyruk)) printf("Kalan: %d\n", kuyruk.bas->veri);
+    temizle(&kuyruk);
+    return 0;
 }
